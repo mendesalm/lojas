@@ -13,7 +13,7 @@ from sqlalchemy.pool import StaticPool
 import database
 from database import Base, get_db
 from main import app
-from core.dependencies import get_usuario_e_obreiro, UsuarioEsigma
+from core.dependencies import get_usuario_e_obreiro, get_usuario_e_obreiro_opcional, UsuarioEsigma
 from core.service_auth import exigir_chave_de_servico
 from services.normalizadores_gob import (
     normalizar_rito_gob,
@@ -73,6 +73,7 @@ def override_chave_servico():
 
 app.dependency_overrides[get_db] = override_get_db
 app.dependency_overrides[get_usuario_e_obreiro] = override_usuario_vm
+app.dependency_overrides[get_usuario_e_obreiro_opcional] = override_usuario_vm
 app.dependency_overrides[obter_usuario_esigma] = lambda: override_usuario_vm()[0]
 app.dependency_overrides[exigir_chave_de_servico] = override_chave_servico
 

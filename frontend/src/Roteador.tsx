@@ -9,6 +9,8 @@ import { PaginaVisitantes } from '@/modulos/sessoes/PaginaVisitantes';
 import { PaginaComissoes } from '@/modulos/administracao/PaginaComissoes';
 import { PaginaDadosLoja } from '@/modulos/administracao/PaginaDadosLoja';
 import { PaginaMeuCadastro } from '@/modulos/obreiro/PaginaMeuCadastro';
+import { PaginaPatrimonio } from '@/modulos/patrimonio/PaginaPatrimonio';
+import { PaginaBalaustres } from '@/modulos/balaustres/PaginaBalaustres';
 import { PaginaLogin } from '@/modulos/autenticacao/PaginaLogin';
 import { PaginaEsqueciSenha } from '@/modulos/autenticacao/PaginaEsqueciSenha';
 import { PaginaSolicitarCadastro } from '@/modulos/autenticacao/PaginaSolicitarCadastro';
@@ -80,6 +82,8 @@ export const Roteador: React.FC = () => {
         <Route path="/comissoes" element={<PaginaComissoes />} />
         <Route path="/dados-loja" element={<PaginaDadosLoja />} />
         <Route path="/meu-cadastro" element={<PaginaMeuCadastro />} />
+        <Route path="/patrimonio" element={<PaginaPatrimonio />} />
+        <Route path="/balaustres" element={<PaginaBalaustres />} />
       </Route>
 
       {/* Fallback */}

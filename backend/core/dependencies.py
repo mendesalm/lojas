@@ -17,12 +17,14 @@ from sqlalchemy.orm import Session
 from core.auth_esigma import UsuarioEsigma, obter_usuario_esigma, obter_usuario_esigma_opcional
 from core.constants import (
     CARGO_ID_VENERAVEL_MESTRE,
+    CARGO_ID_ORADOR,
     CARGO_ID_SECRETARIO,
     CARGO_ID_TESOUREIRO,
     CARGO_ID_CHANCELER,
     CARGOS_GESTAO_LOJA,
     CARGOS_SECRETARIA,
     CARGOS_CHANCELARIA,
+    CARGOS_PATRIMONIO,
     PAPEIS_DIRETORIA_REGIONAL,
 )
 from core.resolver_loja import resolver_loja_id_ou_404
@@ -335,4 +337,82 @@ def exigir_chancelaria_ou_vm_da_loja(
     raise HTTPException(
         status_code=403,
         detail="Apenas o Chanceler, Secretário, Venerável Mestre, Webmaster ou Mesa Diretora Regional podem gerenciar presenças.",
+    )
+
+
+def exigir_gestao_patrimonio_da_loja(
+    loja_id: str,
+    contexto: tuple[UsuarioEsigma, Optional[Obreiro]] = Depends(get_usuario_e_obreiro),
+    x_service_key: Optional[str] = Header(None, alias="X-Service-Key"),
+    x_operador_papel: Optional[str] = Header(None, alias="X-Operador-Papel"),
+    x_operador_loja_id: Optional[str] = Header(None, alias="X-Operador-Loja-Id"),
+    db: Session = Depends(get_db),
+) -> tuple[UsuarioEsigma, Optional[Obreiro]]:
+    """
+    Restringe o acesso ao módulo de Patrimônio exclusivamente a:
+    - Venerável Mestre, Arquiteto e Secretário da Loja;
+    - Webmaster da Loja / SuperAdmin / Mesa Diretora Regional (via Service Key).
+    """
+    loja_id_int = resolver_loja_id_ou_404(db, loja_id)
+    usuario, obreiro = contexto
+
+    if _verificar_acesso_servico_regional(x_service_key, x_operador_papel, x_operador_loja_id, loja_id_int):
+        return contexto
+
+    if usuario.is_super_admin:
+        return contexto
+
+    if _e_webmaster_da_loja(db, usuario, loja_id_int):
+        return contexto
+
+    if obreiro is not None and _possui_cargos_na_loja(db, obreiro.id, loja_id_int, CARGOS_PATRIMONIO):
+        return contexto
+
+    raise HTTPException(
+        status_code=403,
+        detail="Acesso restrito ao Venerável Mestre, Arquiteto ou Secretário da Loja.",
+    )
+
+
+def exigir_orador_ou_vm_da_loja(
+    loja_id: str,
+    contexto: tuple[UsuarioEsigma, Optional[Obreiro]] = Depends(get_usuario_e_obreiro),
+    db: Session = Depends(get_db),
+) -> tuple[UsuarioEsigma, Optional[Obreiro]]:
+    """Permite aprovação/devolução na etapa do Orador (Orador ativo, VM ativo, Webmaster ou SuperAdmin)."""
+    loja_id_int = resolver_loja_id_ou_404(db, loja_id)
+    usuario, obreiro = contexto
+
+    if usuario.is_super_admin or _e_webmaster_da_loja(db, usuario, loja_id_int):
+        return contexto
+
+    if obreiro is not None and _possui_cargos_na_loja(
+        db, obreiro.id, loja_id_int, [CARGO_ID_ORADOR, CARGO_ID_VENERAVEL_MESTRE]
+    ):
+        return contexto
+
+    raise HTTPException(
+        status_code=403,
+        detail="Apenas o Orador ou o Venerável Mestre em exercício podem realizar esta ação.",
+    )
+
+
+def exigir_vm_da_loja(
+    loja_id: str,
+    contexto: tuple[UsuarioEsigma, Optional[Obreiro]] = Depends(get_usuario_e_obreiro),
+    db: Session = Depends(get_db),
+) -> tuple[UsuarioEsigma, Optional[Obreiro]]:
+    """Permite homologação final do Balaústre (Venerável Mestre ativo, Webmaster ou SuperAdmin)."""
+    loja_id_int = resolver_loja_id_ou_404(db, loja_id)
+    usuario, obreiro = contexto
+
+    if usuario.is_super_admin or _e_webmaster_da_loja(db, usuario, loja_id_int):
+        return contexto
+
+    if obreiro is not None and _e_vm_em_exercicio_da_loja(db, obreiro.id, loja_id_int):
+        return contexto
+
+    raise HTTPException(
+        status_code=403,
+        detail="Apenas o Venerável Mestre em exercício pode homologar e publicar o Balaústre.",
     )

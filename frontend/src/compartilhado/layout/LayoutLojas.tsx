@@ -32,13 +32,16 @@ import {
   ArrowDropDown as ArrowDropDownIcon,
   SwapHoriz as SwapHorizIcon,
   Check as CheckIcon,
-  GetApp as GetAppIcon
+  GetApp as GetAppIcon,
+  Restaurant as RestaurantIcon,
+  Inventory2 as Inventory2Icon
 } from '@mui/icons-material';
 import { useAuth, clienteHttp, type LojaItem } from '@/compartilhado/contextos/AuthContext';
 import { usePwaInstall } from '@/compartilhado/hooks/usePwaInstall';
 import { LogoAnimadaLojas } from '@/compartilhado/componentes/LogoAnimadaLojas';
 import { LodgeDetailsModal } from '@/compartilhado/componentes/LodgeDetailsModal';
 import { obterUrlLojasBase } from '@/compartilhado/servicos/configuracaoApi';
+import { patrimonioService } from '@/modulos/patrimonio/patrimonioService';
 import { LodgeIcon } from '@/assets/icons/LodgeIcon';
 import { MemberPanelIcon } from '@/assets/icons/MemberPanelIcon';
 import { AdminIcon } from '@/assets/icons/AdminIcon';
@@ -69,13 +72,21 @@ export const LayoutLojas: React.FC = () => {
   const [carregandoLoja, setCarregandoLoja] = useState(false);
   const [anchorElLojas, setAnchorElLojas] = useState<null | HTMLElement>(null);
   const [lodgeDetailsOpen, setLodgeDetailsOpen] = useState(false);
+  const [podeAcessarPatrimonio, setPodeAcessarPatrimonio] = useState(false);
 
   const carregarDadosLoja = async () => {
-    if (!lojaAtivaId) return;
+    if (!lojaAtivaId) {
+      setPodeAcessarPatrimonio(false);
+      return;
+    }
     try {
       setCarregandoLoja(true);
-      const res = await clienteHttp.get(`/lojas/${lojaAtivaId}`);
+      const [res, acessoPat] = await Promise.all([
+        clienteHttp.get(`/lojas/${lojaAtivaId}`),
+        patrimonioService.verificarPermissao(Number(lojaAtivaId)),
+      ]);
       setLojaInfo(res.data);
+      setPodeAcessarPatrimonio(acessoPat);
     } catch (err) {
       console.error('Erro ao carregar dados da Loja:', err);
     } finally {
@@ -118,6 +129,11 @@ export const LayoutLojas: React.FC = () => {
       renderIcon: (active: boolean) => renderSvgIcon(ChancelariaSvg, active),
     },
     {
+      texto: 'Balaústres (Atas)',
+      rota: '/balaustres',
+      renderIcon: (active: boolean) => renderSvgIcon(SecretariaSvg, active),
+    },
+    {
       texto: 'Livro de Visitantes',
       rota: '/visitantes',
       renderIcon: (active: boolean) => <MemberPanelIcon active={active} sx={{ height: 28, width: 'auto' }} />,
@@ -127,6 +143,22 @@ export const LayoutLojas: React.FC = () => {
       rota: '/comissoes',
       renderIcon: (active: boolean) => <AdminIcon active={active} sx={{ height: 28, width: 'auto' }} />,
     },
+    ...(podeAcessarPatrimonio
+      ? [
+          {
+            texto: 'Patrimônio',
+            rota: '/patrimonio',
+            renderIcon: (active: boolean) => (
+              <Inventory2Icon
+                sx={{
+                  fontSize: 26,
+                  color: active ? (modoTema === 'dark' ? '#D4AF37' : '#B8860B') : 'inherit',
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       texto: 'Dados da Oficina',
       rota: '/dados-loja',
@@ -209,6 +241,58 @@ export const LayoutLojas: React.FC = () => {
             </ListItem>
           );
         })}
+
+        {/* Atalho Direto para o Salão de Ágapes (agape.e-sigma.app) */}
+        <ListItem disablePadding sx={{ mb: 1, mt: 1 }}>
+          <ListItemButton
+            onClick={() => {
+              const token = localStorage.getItem('token') || localStorage.getItem('@lojas:token') || '';
+              const urlBase = 'https://agape.e-sigma.app';
+              const urlFinal = token ? `${urlBase}?sso_token=${encodeURIComponent(token)}` : urlBase;
+              window.open(urlFinal, '_blank', 'noopener,noreferrer');
+              if (isMobile) setMobileOpen(false);
+            }}
+            sx={{
+              borderRadius: 2,
+              bgcolor: 'rgba(245, 158, 11, 0.1)',
+              color: modoTema === 'dark' ? '#fbbf24' : '#d97706',
+              border: '1px solid rgba(245, 158, 11, 0.25)',
+              transition: 'all 0.2s',
+              '&:hover': {
+                bgcolor: 'rgba(245, 158, 11, 0.2)',
+                transform: 'translateX(4px)',
+              },
+            }}
+          >
+            <ListItemIcon
+              sx={{
+                minWidth: 44,
+                width: 44,
+                height: 44,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'inherit',
+                mr: 1,
+              }}
+            >
+              <RestaurantIcon />
+            </ListItemIcon>
+            <ListItemText
+              primary={
+                <Typography
+                  sx={{
+                    fontSize: '0.88rem',
+                    fontWeight: 600,
+                    fontFamily: '"Inter", sans-serif',
+                  }}
+                >
+                  Salão de Ágapes
+                </Typography>
+              }
+            />
+          </ListItemButton>
+        </ListItem>
 
         {podeInstalar && (
           <ListItem disablePadding sx={{ mb: 1, mt: 1 }}>

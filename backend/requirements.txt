@@ -12,3 +12,6 @@ pytz
 requests
 httpx
 pytest
+qrcode[pil]
+reportlab
+docxtpl

@@ -11,16 +11,22 @@ import {
     Assignment,
     LocalLibrary,
     FactCheck,
-    FlashOn
+    FlashOn,
+    Inventory2
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
 interface QuickAccessWidgetProps {
     onOpenClassifieds?: () => void;
     onOpenDiningScale?: () => void;
+    podeAcessarPatrimonio?: boolean;
 }
 
-const QuickAccessWidget: React.FC<QuickAccessWidgetProps> = ({ onOpenClassifieds, onOpenDiningScale }) => {
+const QuickAccessWidget: React.FC<QuickAccessWidgetProps> = ({
+    onOpenClassifieds,
+    onOpenDiningScale,
+    podeAcessarPatrimonio = false
+}) => {
     const theme = useTheme();
     const COLORS = {
         cardBg: theme.palette.background.paper,
@@ -42,9 +48,14 @@ const QuickAccessWidget: React.FC<QuickAccessWidgetProps> = ({ onOpenClassifieds
         },
         {
             icon: <Restaurant fontSize="small" />,
-            label: 'Escala do Ágape',
+            label: 'Salão de Ágapes',
             color: '#f59e0b', 
-            onClick: onOpenDiningScale || (() => alert('Escala do Ágape em estruturação.'))
+            onClick: onOpenDiningScale || (() => {
+                const token = localStorage.getItem('token') || localStorage.getItem('@lojas:token') || '';
+                const urlBase = 'https://agape.e-sigma.app';
+                const urlFinal = token ? `${urlBase}?sso_token=${encodeURIComponent(token)}` : urlBase;
+                window.open(urlFinal, '_blank', 'noopener,noreferrer');
+            })
         },
         {
             icon: <Description fontSize="small" />,
@@ -87,7 +98,17 @@ const QuickAccessWidget: React.FC<QuickAccessWidgetProps> = ({ onOpenClassifieds
             label: 'Hierarquia',
             color: '#eab308', 
             onClick: () => navigate('/hierarquia') 
-        }
+        },
+        ...(podeAcessarPatrimonio
+            ? [
+                  {
+                      icon: <Inventory2 fontSize="small" />,
+                      label: 'Patrimônio',
+                      color: '#a855f7',
+                      onClick: () => navigate('/patrimonio')
+                  }
+              ]
+            : [])
     ];
 
     return (

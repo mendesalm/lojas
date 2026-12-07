@@ -7,6 +7,8 @@ from database import engine, Base
 
 # Import all models to ensure they are registered with SQLAlchemy
 from models import models
+from models import patrimonio_models
+from models import balaustre_models
 
 # API própria do módulo Lojas (2026-09-14) — primeira fatia: autenticação
 # via e-Sigma + posse de cargo (mandato). Ver claude/decisao-transmissao-
@@ -19,6 +21,8 @@ from api.v1.lojas_admin_rotas import router as lojas_admin_router, router_lojas_
 from api.v1.documentos_rotas import router as documentos_router, router_docs_global
 from api.v1.admissoes_rotas import router as admissoes_router, router_admissoes_global
 from api.v1.dashboard_rotas import router as dashboard_router
+from api.v1.patrimonio_rotas import router as patrimonio_router
+from api.v1.balaustres_rotas import router as balaustres_router
 
 # Ensure tables are created (in a real app, use Alembic)
 # Base.metadata.create_all(bind=engine)
@@ -49,6 +53,8 @@ app.include_router(documentos_router, prefix="/api/v1")
 app.include_router(admissoes_router, prefix="/api/v1")
 app.include_router(lojas_admin_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(patrimonio_router, prefix="/api/v1")
+app.include_router(balaustres_router, prefix="/api/v1")
 
 @app.get("/health", tags=["Diagnóstico"])
 def health_check():

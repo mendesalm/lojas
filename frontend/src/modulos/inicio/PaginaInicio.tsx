@@ -64,6 +64,7 @@ import LodgeNoticesWidget from './components/LodgeNoticesWidget';
 import LodgeSessionsWidget from './components/LodgeSessionsWidget';
 import ProfileHeaderCard from './components/ProfileHeaderCard';
 import QuickAccessWidget from './components/QuickAccessWidget';
+import { patrimonioService } from '@/modulos/patrimonio/patrimonioService';
 import { useAuth } from '@/compartilhado/contextos/AuthContext';
 import { obterUrlLojasBase } from '@/compartilhado/servicos/configuracaoApi';
 import { useTheme } from '@mui/material/styles';
@@ -73,6 +74,15 @@ import { gerarLinkGoogleCalendar, baixarArquivoIcs } from '@/compartilhado/utili
 export const PaginaInicio: React.FC = () => {
     const { usuario, lojaAtivaId } = useAuth();
     const theme = useTheme();
+    const [podeAcessarPatrimonio, setPodeAcessarPatrimonio] = useState(false);
+
+    useEffect(() => {
+        if (!lojaAtivaId) {
+            setPodeAcessarPatrimonio(false);
+            return;
+        }
+        patrimonioService.verificarPermissao(Number(lojaAtivaId)).then(setPodeAcessarPatrimonio);
+    }, [lojaAtivaId]);
 
     // Permissões
     const canManageLodge =
@@ -322,7 +332,7 @@ export const PaginaInicio: React.FC = () => {
 
             <ProfileHeaderCard 
                 lodgeName={stats?.lodge_info?.name} 
-                lodgeNumber={stats?.lodge_info?.numero} 
+                lodgeNumber={stats?.lodge_info?.number} 
             />
 
             <Grid container spacing={1.5} columns={10} sx={{ flexGrow: 1, height: '100%', minHeight: 0 }}>
@@ -372,7 +382,10 @@ export const PaginaInicio: React.FC = () => {
                     />
                     
                     <Box sx={{ flexShrink: 0 }}>
-                        <QuickAccessWidget onOpenClassifieds={() => alert('Módulo de Classificados')} />
+                        <QuickAccessWidget
+                            podeAcessarPatrimonio={podeAcessarPatrimonio}
+                            onOpenClassifieds={() => alert('Módulo de Classificados')}
+                        />
                     </Box>
                 </Grid>
             </Grid>

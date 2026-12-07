@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+backend/armazenamento/private/
+backend/armazenamento/patrimonio/

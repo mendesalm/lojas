@@ -46,6 +46,9 @@ class SessaoBase(BaseModel):
     status: Optional[str] = "AGENDADA"
     visibilidade: Optional[str] = "LOCAL"  # LOCAL, REGIONAL
     pauta: Optional[str] = None
+    expedientes_enviados: Optional[str] = None
+    expedientes_recebidos: Optional[str] = None
+    diretor_estudos_id: Optional[int] = None
     cargos_temporarios: Optional[Dict[str, Any]] = None
 
 
@@ -65,6 +68,9 @@ class SessaoUpdate(BaseModel):
     status: Optional[str] = None
     visibilidade: Optional[str] = None
     pauta: Optional[str] = None
+    expedientes_enviados: Optional[str] = None
+    expedientes_recebidos: Optional[str] = None
+    diretor_estudos_id: Optional[int] = None
     cargos_temporarios: Optional[Dict[str, Any]] = None
 
 
