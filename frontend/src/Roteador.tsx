@@ -18,6 +18,8 @@ import { PaginaTrocarSenhaObrigatoria } from '@/modulos/autenticacao/PaginaTroca
 import { PaginaEntrarComLink } from '@/modulos/autenticacao/PaginaEntrarComLink';
 import { PaginaConfirmarMagicLink } from '@/modulos/autenticacao/PaginaConfirmarMagicLink';
 import { PaginaEntrarComPasskey } from '@/modulos/autenticacao/PaginaEntrarComPasskey';
+import { PaginaConfirmacaoWhatsapp } from '@/modulos/confirmacao/PaginaConfirmacaoWhatsapp';
+import { PaginaConfirmacaoPublica } from '@/modulos/confirmacao/PaginaConfirmacaoPublica';
 import { useAuth } from '@/compartilhado/contextos/AuthContext';
 
 /**
@@ -54,6 +56,9 @@ export const Roteador: React.FC = () => {
       <Route path="/magic-link" element={<PaginaConfirmarMagicLink />} />
       <Route path="/entrar-com-passkey" element={<PaginaEntrarComPasskey />} />
 
+      {/* Rota Pública da Lista Semanal de Confirmação WhatsApp */}
+      <Route path="/confirmacao/:slug" element={<PaginaConfirmacaoPublica />} />
+
       {/* Troca obrigatória de senha (exige token de primeiro acesso) */}
       <Route
         path="/trocar-senha-obrigatoria"
@@ -84,6 +89,7 @@ export const Roteador: React.FC = () => {
         <Route path="/meu-cadastro" element={<PaginaMeuCadastro />} />
         <Route path="/patrimonio" element={<PaginaPatrimonio />} />
         <Route path="/balaustres" element={<PaginaBalaustres />} />
+        <Route path="/confirmacao-whatsapp" element={<PaginaConfirmacaoWhatsapp />} />
       </Route>
 
       {/* Fallback */}
